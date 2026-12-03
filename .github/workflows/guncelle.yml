@@ -1,0 +1,23 @@
+name: TİTCK listesini güncelle
+on:
+  schedule:
+    # Ruhsatlı liste cuma, e-reçete listesi salı yayımlanıyor: çarşamba ve cumartesi sabahı (TSİ 06:00).
+    - cron: "0 3 * * 3,6"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install openpyxl
+      - run: python build.py
+      - run: |
+          git add names.json version.txt
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "TİTCK $(cat version.txt)"
+          git push
